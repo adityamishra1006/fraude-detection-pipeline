@@ -1,7 +1,9 @@
 package com.frauddetection.transaction.service;
 
-import com.frauddetection.transaction.entity.Transaction;
+
+import com.frauddetection.transaction.dto.CreateTransactionRequest;
+import com.frauddetection.transaction.dto.TransactionResponse;
 
 public interface TransactionService {
-    Transaction createTransaction(Transaction transaction);
+    TransactionResponse createTransaction(CreateTransactionRequest request);
 }
