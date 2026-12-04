@@ -1,9 +1,14 @@
 package com.frauddetection.transaction.controller;
 
-import com.frauddetection.transaction.entity.Transaction;
+import com.frauddetection.transaction.dto.CreateTransactionRequest;
+import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.service.TransactionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -17,14 +22,27 @@ class TransactionControllerTest {
         TransactionService transactionService = mock(TransactionService.class);
         TransactionController controller = new TransactionController(transactionService);
 
-        Transaction transaction = new Transaction();
-        when(transactionService.createTransaction(transaction)).thenReturn(transaction);
+        CreateTransactionRequest request = new CreateTransactionRequest(
+                "acc-1001",
+                new BigDecimal("250.00"),
+                "INR",
+                Instant.parse("2026-12-04T10:00:00Z")
+        );
 
-        var response = controller.createTransaction(transaction);
+        TransactionResponse expectedResponse = new TransactionResponse(
+                UUID.randomUUID(),
+                request.accountId(),
+                request.amount(),
+                request.currency(),
+                request.transactionTime()
+        );
+
+        when(transactionService.createTransaction(request)).thenReturn(expectedResponse);
+
+        var response = controller.createTransaction(request);
 
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertSame(transaction, response.getBody());
-        verify(transactionService).createTransaction(transaction);
+        assertSame(expectedResponse, response.getBody());
+        verify(transactionService).createTransaction(request);
     }
-
 }

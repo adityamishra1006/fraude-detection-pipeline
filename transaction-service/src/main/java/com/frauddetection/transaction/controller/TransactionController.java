@@ -1,6 +1,7 @@
 package com.frauddetection.transaction.controller;
 
-import com.frauddetection.transaction.entity.Transaction;
+import com.frauddetection.transaction.dto.CreateTransactionRequest;
+import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.service.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +16,9 @@ public class TransactionController {
     private final TransactionService transactionService;
 
     @PostMapping
-    public ResponseEntity<Transaction> createTransaction(@Valid @RequestBody Transaction transaction){
-        Transaction createdTransaction = transactionService.createTransaction(transaction);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdTransaction);
+    public ResponseEntity<TransactionResponse> createTransaction(@Valid @RequestBody CreateTransactionRequest request){
+        TransactionResponse response = transactionService.createTransaction(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }
