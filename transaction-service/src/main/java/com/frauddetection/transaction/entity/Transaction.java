@@ -39,7 +39,7 @@ public class Transaction {
     private Instant transactionTime;
 
     @NotBlank
-    @Pattern(regexp = "^[A_Z]{3}$", message = "Currency must be a 3-letter uppercase code")
+    @Pattern(regexp = "^[A-Z]{3}$", message = "Currency must be a 3-letter uppercase code")
     @Column(nullable = false, length = 3)
     private String currency;
 }
