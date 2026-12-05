@@ -51,4 +51,12 @@ public class TransactionController {
             ){
         return ResponseEntity.ok(transactionService.getTransactionsByDateRange(startTime, endTime, pageable));
     }
+
+    @GetMapping("/account/{accountId}/date-range")
+    public ResponseEntity<Page<TransactionResponse>> getTransactionsByAccountIdAndDateRange(@PathVariable String accountId, @RequestParam Instant startTime, @RequestParam Instant endTime, Pageable pageable){
+        Page<TransactionResponse> transactions = transactionService.getTransactionsByAccountAndDateRange(
+                accountId, startTime, endTime, pageable
+        );
+        return ResponseEntity.ok(transactions);
+    }
 }
