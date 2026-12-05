@@ -3,6 +3,7 @@ package com.frauddetection.transaction.service;
 import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.entity.Transaction;
+import com.frauddetection.transaction.exception.TransactionNotFoundException;
 import com.frauddetection.transaction.repository.TransactionRepository;
 import com.frauddetection.transaction.service.impl.TransactionServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -56,4 +58,18 @@ class TransactionServiceImplTest {
         assertEquals(request.transactionTime(), response.transactionTime());
     }
 
+    @Test
+    void shouldThrowExceptionWhenTransactionNotFound(){
+        TransactionRepository repository = mock(TransactionRepository.class);
+        TransactionServiceImpl service = new TransactionServiceImpl(repository);
+
+        UUID transactionId = UUID.randomUUID();
+
+        when(repository.findById(transactionId)).thenReturn(Optional.empty());
+        assertThrows(TransactionNotFoundException.class,
+                () -> service.getTransactionById(transactionId)
+        );
+
+        verify(repository).findById(transactionId);
+    }
 }

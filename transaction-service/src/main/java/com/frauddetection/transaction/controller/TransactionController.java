@@ -5,9 +5,12 @@ import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.service.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -20,5 +23,11 @@ public class TransactionController {
         TransactionResponse response = transactionService.createTransaction(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TransactionResponse> getTransactionById(@PathVariable UUID id){
+        TransactionResponse response = transactionService.getTransactionById(id);
+        return ResponseEntity.ok().body(response);
     }
 }

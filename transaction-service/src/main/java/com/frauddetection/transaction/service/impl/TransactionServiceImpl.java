@@ -3,10 +3,13 @@ package com.frauddetection.transaction.service.impl;
 import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.entity.Transaction;
+import com.frauddetection.transaction.exception.TransactionNotFoundException;
 import com.frauddetection.transaction.repository.TransactionRepository;
 import com.frauddetection.transaction.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +33,20 @@ public class TransactionServiceImpl implements TransactionService {
                 savedTransaction.getAmount(),
                 savedTransaction.getCurrency(),
                 savedTransaction.getTransactionTime()
+        );
+    }
+
+    @Override
+    public TransactionResponse getTransactionById(UUID id) {
+        Transaction transaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new TransactionNotFoundException("Transaction not found"));
+
+        return new TransactionResponse(
+                transaction.getId(),
+                transaction.getAccountId(),
+                transaction.getAmount(),
+                transaction.getCurrency(),
+                transaction.getTransactionTime()
         );
     }
 }
