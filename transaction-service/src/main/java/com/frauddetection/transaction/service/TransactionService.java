@@ -3,10 +3,13 @@ package com.frauddetection.transaction.service;
 
 import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.UUID;
 
 public interface TransactionService {
     TransactionResponse createTransaction(CreateTransactionRequest request);
     TransactionResponse getTransactionById(UUID id);
+    Page<TransactionResponse> getTransactions(Pageable pageable);
 }

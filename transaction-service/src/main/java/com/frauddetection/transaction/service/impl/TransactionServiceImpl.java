@@ -7,6 +7,8 @@ import com.frauddetection.transaction.exception.TransactionNotFoundException;
 import com.frauddetection.transaction.repository.TransactionRepository;
 import com.frauddetection.transaction.service.TransactionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -48,5 +50,17 @@ public class TransactionServiceImpl implements TransactionService {
                 transaction.getCurrency(),
                 transaction.getTransactionTime()
         );
+    }
+
+    @Override
+    public Page<TransactionResponse> getTransactions(Pageable pageable) {
+        return transactionRepository.findAll(pageable)
+                .map(transaction -> new TransactionResponse(
+                        transaction.getId(),
+                        transaction.getAccountId(),
+                        transaction.getAmount(),
+                        transaction.getCurrency(),
+                        transaction.getTransactionTime()
+                ));
     }
 }

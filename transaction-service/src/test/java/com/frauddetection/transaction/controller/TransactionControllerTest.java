@@ -5,10 +5,15 @@ import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.exception.TransactionNotFoundException;
 import com.frauddetection.transaction.service.TransactionService;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -87,5 +92,22 @@ class TransactionControllerTest {
         );
 
         verify(transactionService).getTransactionById(transactionId);
+    }
+
+    @Test
+    void shouldReturnPaginatedTransactions() {
+        TransactionService transactionService = mock(TransactionService.class);
+        TransactionController controller = new TransactionController(transactionService);
+
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<TransactionResponse> expectedPage = new PageImpl<>(List.of());
+
+        when(transactionService.getTransactions(pageable)).thenReturn(expectedPage);
+
+        var response = controller.getTransactions(pageable);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(expectedPage, response.getBody());
+        verify(transactionService).getTransactions(pageable);
     }
 }
