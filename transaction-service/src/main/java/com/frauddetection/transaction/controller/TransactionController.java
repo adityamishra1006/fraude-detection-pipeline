@@ -5,7 +5,8 @@ import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.service.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,5 +30,10 @@ public class TransactionController {
     public ResponseEntity<TransactionResponse> getTransactionById(@PathVariable UUID id){
         TransactionResponse response = transactionService.getTransactionById(id);
         return ResponseEntity.ok().body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<TransactionResponse>> getTransactions(Pageable pageable){
+        return ResponseEntity.ok(transactionService.getTransactions(pageable));
     }
 }

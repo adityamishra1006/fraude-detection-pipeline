@@ -8,9 +8,14 @@ import com.frauddetection.transaction.repository.TransactionRepository;
 import com.frauddetection.transaction.service.impl.TransactionServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -71,5 +76,34 @@ class TransactionServiceImplTest {
         );
 
         verify(repository).findById(transactionId);
+    }
+
+    @Test
+    void shouldReturnPaginatedTransactionResponses() {
+        TransactionRepository repository = mock(TransactionRepository.class);
+        TransactionServiceImpl service = new TransactionServiceImpl(repository);
+
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Transaction transaction = new Transaction();
+        transaction.setId(UUID.randomUUID());
+        transaction.setAccountId("acc-1001");
+        transaction.setAmount(new BigDecimal("250.00"));
+        transaction.setCurrency("INR");
+        transaction.setTransactionTime(Instant.parse("2026-12-05T10:00:00Z"));
+
+        Page<Transaction> transactionPage =
+                new PageImpl<>(List.of(transaction), pageable, 1);
+
+        when(repository.findAll(pageable)).thenReturn(transactionPage);
+
+        Page<TransactionResponse> response = service.getTransactions(pageable);
+
+        assertEquals(1, response.getTotalElements());
+        assertEquals(transaction.getId(), response.getContent().get(0).id());
+        assertEquals("acc-1001", response.getContent().get(0).accountId());
+        assertEquals(new BigDecimal("250.00"), response.getContent().get(0).amount());
+
+        verify(repository).findAll(pageable);
     }
 }
