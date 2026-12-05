@@ -1,0 +1,59 @@
+package com.frauddetection.transaction.service;
+
+import com.frauddetection.transaction.dto.CreateTransactionRequest;
+import com.frauddetection.transaction.dto.TransactionResponse;
+import com.frauddetection.transaction.entity.Transaction;
+import com.frauddetection.transaction.repository.TransactionRepository;
+import com.frauddetection.transaction.service.impl.TransactionServiceImpl;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class TransactionServiceImplTest {
+
+    @Test
+    void shouldSaveTransactionAndReturnResponse(){
+        TransactionRepository respository = mock(TransactionRepository.class);
+        TransactionServiceImpl service = new TransactionServiceImpl(respository);
+
+        CreateTransactionRequest request = new CreateTransactionRequest(
+                "acc-1001",
+                new BigDecimal("250.00"),
+                "INR",
+                Instant.parse("2026-12-05T10:00:00Z")
+        );
+
+        UUID transactionId = UUID.randomUUID();
+
+        when(respository.save(any(Transaction.class))).thenAnswer(invocation -> {
+            Transaction transaction = invocation.getArgument(0);
+            transaction.setId(transactionId);
+            return transaction;
+        });
+
+        TransactionResponse response = service.createTransaction(request);
+
+        ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+        verify(respository).save(captor.capture());
+
+        Transaction savedEntity = captor.getValue();
+
+        assertEquals(request.accountId(), savedEntity.getAccountId());
+        assertEquals(request.amount(), savedEntity.getAmount());
+        assertEquals(request.currency(), savedEntity.getCurrency());
+        assertEquals(request.transactionTime(), savedEntity.getTransactionTime());
+
+        assertEquals(transactionId, response.id());
+        assertEquals(request.accountId(), response.accountId());
+        assertEquals(request.amount(), response.amount());
+        assertEquals(request.currency(), response.currency());
+        assertEquals(request.transactionTime(), response.transactionTime());
+    }
+
+}
