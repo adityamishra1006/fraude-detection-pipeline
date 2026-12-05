@@ -43,4 +43,18 @@ class GlobalExceptionHandlerTest {
                 body.message()
         );
     }
+
+    @Test
+    void shouldReturnNotFoundForMissingTransaction(){
+        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+        TransactionNotFoundException exception = new TransactionNotFoundException("Transaction not found with id: 123");
+
+        var response = handler.handleTransactionNotFoundException(exception);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+
+        ApiErrorResponse body = response.getBody();
+        assertEquals(404, body.status());
+        assertEquals("Transaction not found with id: 123", body.message());
+    }
 }
