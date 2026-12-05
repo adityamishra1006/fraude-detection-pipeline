@@ -4,6 +4,7 @@ import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.entity.Transaction;
 import com.frauddetection.transaction.exception.TransactionNotFoundException;
+import com.frauddetection.transaction.kafka.TransactionEventProducer;
 import com.frauddetection.transaction.repository.TransactionRepository;
 import com.frauddetection.transaction.service.impl.TransactionServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -25,9 +26,12 @@ import static org.mockito.Mockito.*;
 class TransactionServiceImplTest {
 
     @Test
-    void shouldSaveTransactionAndReturnResponse(){
-        TransactionRepository respository = mock(TransactionRepository.class);
-        TransactionServiceImpl service = new TransactionServiceImpl(respository);
+    void shouldSaveTransactionAndReturnResponse() {
+        TransactionRepository repository = mock(TransactionRepository.class);
+        TransactionEventProducer producer = mock(TransactionEventProducer.class);
+
+        TransactionServiceImpl service =
+                new TransactionServiceImpl(repository, producer);
 
         CreateTransactionRequest request = new CreateTransactionRequest(
                 "acc-1001",
@@ -38,7 +42,7 @@ class TransactionServiceImplTest {
 
         UUID transactionId = UUID.randomUUID();
 
-        when(respository.save(any(Transaction.class))).thenAnswer(invocation -> {
+        when(repository.save(any(Transaction.class))).thenAnswer(invocation -> {
             Transaction transaction = invocation.getArgument(0);
             transaction.setId(transactionId);
             return transaction;
@@ -46,8 +50,10 @@ class TransactionServiceImplTest {
 
         TransactionResponse response = service.createTransaction(request);
 
-        ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
-        verify(respository).save(captor.capture());
+        ArgumentCaptor<Transaction> captor =
+                ArgumentCaptor.forClass(Transaction.class);
+
+        verify(repository).save(captor.capture());
 
         Transaction savedEntity = captor.getValue();
 
@@ -61,27 +67,38 @@ class TransactionServiceImplTest {
         assertEquals(request.amount(), response.amount());
         assertEquals(request.currency(), response.currency());
         assertEquals(request.transactionTime(), response.transactionTime());
+
+        verify(producer).publish(response);
     }
 
     @Test
-    void shouldThrowExceptionWhenTransactionNotFound(){
+    void shouldThrowExceptionWhenTransactionNotFound() {
         TransactionRepository repository = mock(TransactionRepository.class);
-        TransactionServiceImpl service = new TransactionServiceImpl(repository);
+        TransactionEventProducer producer = mock(TransactionEventProducer.class);
+
+        TransactionServiceImpl service =
+                new TransactionServiceImpl(repository, producer);
 
         UUID transactionId = UUID.randomUUID();
 
         when(repository.findById(transactionId)).thenReturn(Optional.empty());
-        assertThrows(TransactionNotFoundException.class,
+
+        assertThrows(
+                TransactionNotFoundException.class,
                 () -> service.getTransactionById(transactionId)
         );
 
         verify(repository).findById(transactionId);
+        verifyNoInteractions(producer);
     }
 
     @Test
     void shouldReturnPaginatedTransactionResponses() {
         TransactionRepository repository = mock(TransactionRepository.class);
-        TransactionServiceImpl service = new TransactionServiceImpl(repository);
+        TransactionEventProducer producer = mock(TransactionEventProducer.class);
+
+        TransactionServiceImpl service =
+                new TransactionServiceImpl(repository, producer);
 
         Pageable pageable = PageRequest.of(0, 10);
 
@@ -102,8 +119,12 @@ class TransactionServiceImplTest {
         assertEquals(1, response.getTotalElements());
         assertEquals(transaction.getId(), response.getContent().get(0).id());
         assertEquals("acc-1001", response.getContent().get(0).accountId());
-        assertEquals(new BigDecimal("250.00"), response.getContent().get(0).amount());
+        assertEquals(
+                new BigDecimal("250.00"),
+                response.getContent().get(0).amount()
+        );
 
         verify(repository).findAll(pageable);
+        verifyNoInteractions(producer);
     }
 }
