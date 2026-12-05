@@ -6,6 +6,7 @@ import com.frauddetection.transaction.dto.TransactionResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.Instant;
 import java.util.UUID;
 
 public interface TransactionService {
@@ -13,4 +14,5 @@ public interface TransactionService {
     TransactionResponse getTransactionById(UUID id);
     Page<TransactionResponse> getTransactions(Pageable pageable);
     Page<TransactionResponse> getTransactionsByAccountId(String accountId, Pageable pageable);
+    Page<TransactionResponse> getTransactionsByDateRange(Instant startTime, Instant endTime, Pageable pageable);
 }

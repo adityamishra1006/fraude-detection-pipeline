@@ -129,4 +129,24 @@ class TransactionControllerTest {
         assertSame(expectedPage, response.getBody());
         verify(transactionService).getTransactionsByAccountId(accountId, pageable);
     }
+
+    @Test
+    void shouldReturnPaginatedTransactionsForDateRange() {
+        TransactionService transactionService = mock(TransactionService.class);
+        TransactionController controller = new TransactionController(transactionService);
+
+        Instant startTime = Instant.parse("2026-12-01T00:00:00Z");
+        Instant endTime = Instant.parse("2026-12-05T23:59:59Z");
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<TransactionResponse> expectedPage = new PageImpl<>(List.of());
+
+        when(transactionService.getTransactionsByDateRange(startTime, endTime, pageable))
+                .thenReturn(expectedPage);
+
+        var response = controller.getTransactionByDateRange(startTime, endTime, pageable);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(expectedPage, response.getBody());
+        verify(transactionService).getTransactionsByDateRange(startTime, endTime, pageable);
+    }
 }
