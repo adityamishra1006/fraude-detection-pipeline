@@ -63,4 +63,16 @@ public class TransactionServiceImpl implements TransactionService {
                         transaction.getTransactionTime()
                 ));
     }
+
+    @Override
+    public Page<TransactionResponse> getTransactionsByAccountId(String accountId, Pageable pageable) {
+        return transactionRepository.findByAccountId(accountId, pageable)
+                .map(transaction -> new TransactionResponse(
+                        transaction.getId(),
+                        transaction.getAccountId(),
+                        transaction.getAmount(),
+                        transaction.getCurrency(),
+                        transaction.getTransactionTime()
+                ));
+    }
 }
