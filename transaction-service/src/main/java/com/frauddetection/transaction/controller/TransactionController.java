@@ -36,4 +36,9 @@ public class TransactionController {
     public ResponseEntity<Page<TransactionResponse>> getTransactions(Pageable pageable){
         return ResponseEntity.ok(transactionService.getTransactions(pageable));
     }
+
+    @GetMapping("/account/{accountId}")
+    public ResponseEntity<Page<TransactionResponse>> getTransactionsByAccountId(@PathVariable String accountId, Pageable pageable){
+        return ResponseEntity.ok(transactionService.getTransactionsByAccountId(accountId, pageable));
+    }
 }

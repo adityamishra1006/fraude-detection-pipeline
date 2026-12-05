@@ -12,4 +12,5 @@ public interface TransactionService {
     TransactionResponse createTransaction(CreateTransactionRequest request);
     TransactionResponse getTransactionById(UUID id);
     Page<TransactionResponse> getTransactions(Pageable pageable);
+    Page<TransactionResponse> getTransactionsByAccountId(String accountId, Pageable pageable);
 }

@@ -110,4 +110,23 @@ class TransactionControllerTest {
         assertSame(expectedPage, response.getBody());
         verify(transactionService).getTransactions(pageable);
     }
+
+    @Test
+    void shouldReturnPaginatedTransactionsForAccountId() {
+        TransactionService transactionService = mock(TransactionService.class);
+        TransactionController controller = new TransactionController(transactionService);
+
+        String accountId = "acc-1001";
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<TransactionResponse> expectedPage = new PageImpl<>(List.of());
+
+        when(transactionService.getTransactionsByAccountId(accountId, pageable))
+                .thenReturn(expectedPage);
+
+        var response = controller.getTransactionsByAccountId(accountId, pageable);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertSame(expectedPage, response.getBody());
+        verify(transactionService).getTransactionsByAccountId(accountId, pageable);
+    }
 }
