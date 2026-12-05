@@ -15,4 +15,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
             Instant endTime,
             Pageable pageable
     );
+    Page<Transaction> findByAccountIdAndTransactionTimeBetween(
+            String accountId,
+            Instant startTime,
+            Instant endTime,
+            Pageable pageable
+    );
 }

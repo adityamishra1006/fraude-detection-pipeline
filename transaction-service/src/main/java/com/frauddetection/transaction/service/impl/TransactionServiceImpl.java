@@ -88,4 +88,20 @@ public class TransactionServiceImpl implements TransactionService {
                         transaction.getTransactionTime()
                 ));
     }
+
+    @Override
+    public Page<TransactionResponse> getTransactionsByAccountAndDateRange(String accountId, Instant startTime, Instant endTime, Pageable pageable) {
+        return transactionRepository.findByAccountIdAndTransactionTimeBetween(
+                accountId,
+                startTime,
+                endTime,
+                pageable
+        ).map(transaction -> new TransactionResponse(
+                transaction.getId(),
+                transaction.getAccountId(),
+                transaction.getAmount(),
+                transaction.getCurrency(),
+                transaction.getTransactionTime()
+        ));
+    }
 }
