@@ -4,6 +4,7 @@ import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.entity.Transaction;
 import com.frauddetection.transaction.exception.TransactionNotFoundException;
+import com.frauddetection.transaction.kafka.TransactionEventProducer;
 import com.frauddetection.transaction.repository.TransactionRepository;
 import com.frauddetection.transaction.service.TransactionService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.UUID;
 public class TransactionServiceImpl implements TransactionService {
 
     private final TransactionRepository transactionRepository;
+    private final TransactionEventProducer transactionEventProducer;
 
     @Override
     public TransactionResponse createTransaction(CreateTransactionRequest request) {
@@ -30,13 +32,17 @@ public class TransactionServiceImpl implements TransactionService {
 
         Transaction savedTransaction = transactionRepository.save(transaction);
 
-        return new TransactionResponse(
+        TransactionResponse response = new TransactionResponse(
                 savedTransaction.getId(),
                 savedTransaction.getAccountId(),
                 savedTransaction.getAmount(),
                 savedTransaction.getCurrency(),
                 savedTransaction.getTransactionTime()
         );
+
+        transactionEventProducer.publish(response);
+
+        return response;
     }
 
     @Override
