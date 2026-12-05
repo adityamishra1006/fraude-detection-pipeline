@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @Service
@@ -68,6 +69,18 @@ public class TransactionServiceImpl implements TransactionService {
     public Page<TransactionResponse> getTransactionsByAccountId(String accountId, Pageable pageable) {
         return transactionRepository.findByAccountId(accountId, pageable)
                 .map(transaction -> new TransactionResponse(
+                        transaction.getId(),
+                        transaction.getAccountId(),
+                        transaction.getAmount(),
+                        transaction.getCurrency(),
+                        transaction.getTransactionTime()
+                ));
+    }
+
+    @Override
+    public Page<TransactionResponse> getTransactionsByDateRange(Instant startTime, Instant endTime, Pageable pageable) {
+        return transactionRepository.findByTransactionTimeBetween(startTime, endTime, pageable)
+                .map(transaction ->  new TransactionResponse(
                         transaction.getId(),
                         transaction.getAccountId(),
                         transaction.getAmount(),

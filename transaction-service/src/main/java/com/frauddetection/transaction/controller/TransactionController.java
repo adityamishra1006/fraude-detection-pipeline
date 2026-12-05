@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.UUID;
 
 @RestController
@@ -40,5 +41,14 @@ public class TransactionController {
     @GetMapping("/account/{accountId}")
     public ResponseEntity<Page<TransactionResponse>> getTransactionsByAccountId(@PathVariable String accountId, Pageable pageable){
         return ResponseEntity.ok(transactionService.getTransactionsByAccountId(accountId, pageable));
+    }
+
+    @GetMapping("/date-range")
+    public ResponseEntity<Page<TransactionResponse>> getTransactionByDateRange(
+            @RequestParam Instant startTime,
+            @RequestParam Instant endTime,
+            Pageable pageable
+            ){
+        return ResponseEntity.ok(transactionService.getTransactionsByDateRange(startTime, endTime, pageable));
     }
 }
