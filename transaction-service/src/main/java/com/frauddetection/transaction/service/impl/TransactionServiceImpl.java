@@ -2,6 +2,7 @@ package com.frauddetection.transaction.service.impl;
 
 import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
+import com.frauddetection.transaction.entity.FraudStatus;
 import com.frauddetection.transaction.entity.Transaction;
 import com.frauddetection.transaction.exception.TransactionNotFoundException;
 import com.frauddetection.transaction.kafka.TransactionEventProducer;
@@ -109,5 +110,17 @@ public class TransactionServiceImpl implements TransactionService {
                 transaction.getCurrency(),
                 transaction.getTransactionTime()
         ));
+    }
+
+    @Override
+    public Page<TransactionResponse> getTransactionByFraudStatus(FraudStatus fraudStatus, Pageable pageable) {
+        return transactionRepository.findByFraudStatus(fraudStatus, pageable)
+                .map(transaction -> new TransactionResponse(
+                        transaction.getId(),
+                        transaction.getAccountId(),
+                        transaction.getAmount(),
+                        transaction.getCurrency(),
+                        transaction.getTransactionTime()
+                ));
     }
 }

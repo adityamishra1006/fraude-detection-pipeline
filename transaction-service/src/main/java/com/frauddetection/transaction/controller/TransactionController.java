@@ -2,6 +2,7 @@ package com.frauddetection.transaction.controller;
 
 import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
+import com.frauddetection.transaction.entity.FraudStatus;
 import com.frauddetection.transaction.service.TransactionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -58,5 +59,10 @@ public class TransactionController {
                 accountId, startTime, endTime, pageable
         );
         return ResponseEntity.ok(transactions);
+    }
+
+    @GetMapping("/fraud-status")
+    public ResponseEntity<Page<TransactionResponse>> getTransactionsByFraudStatus(@RequestParam FraudStatus fraudStatus, Pageable pageable){
+        return ResponseEntity.ok(transactionService.getTransactionByFraudStatus(fraudStatus, pageable));
     }
 }
