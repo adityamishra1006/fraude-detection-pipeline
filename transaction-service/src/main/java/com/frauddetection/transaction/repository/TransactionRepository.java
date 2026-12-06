@@ -1,5 +1,6 @@
 package com.frauddetection.transaction.repository;
 
+import com.frauddetection.transaction.entity.FraudStatus;
 import com.frauddetection.transaction.entity.Transaction;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,4 +22,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
             Instant endTime,
             Pageable pageable
     );
+
+    Page<Transaction> findByFraudStatus(FraudStatus fraudStatus, Pageable pageable);
 }

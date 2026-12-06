@@ -2,6 +2,7 @@ package com.frauddetection.transaction.service;
 
 import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
+import com.frauddetection.transaction.entity.FraudStatus;
 import com.frauddetection.transaction.entity.Transaction;
 import com.frauddetection.transaction.exception.TransactionNotFoundException;
 import com.frauddetection.transaction.kafka.TransactionEventProducer;
@@ -156,6 +157,41 @@ class TransactionServiceImplTest {
         assertEquals(transaction.getTransactionTime(), response.transactionTime());
 
         verify(repository).findById(transactionId);
+        verifyNoInteractions(producer);
+    }
+
+    @Test
+    void shouldReturnTransactionsByFraudStatus() {
+        TransactionRepository repository = mock(TransactionRepository.class);
+        TransactionEventProducer producer = mock(TransactionEventProducer.class);
+
+        TransactionServiceImpl service =
+                new TransactionServiceImpl(repository, producer);
+
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Transaction transaction = new Transaction();
+        transaction.setId(UUID.randomUUID());
+        transaction.setAccountId("acc-1001");
+        transaction.setAmount(new BigDecimal("250.00"));
+        transaction.setCurrency("INR");
+        transaction.setTransactionTime(Instant.parse("2026-12-05T10:00:00Z"));
+        transaction.setFraudStatus(FraudStatus.FLAGGED);
+
+        Page<Transaction> transactionPage =
+                new PageImpl<>(List.of(transaction), pageable, 1);
+
+        when(repository.findByFraudStatus(FraudStatus.FLAGGED, pageable))
+                .thenReturn(transactionPage);
+
+        Page<TransactionResponse> response =
+                service.getTransactionByFraudStatus(FraudStatus.FLAGGED, pageable);
+
+        assertEquals(1, response.getTotalElements());
+        assertEquals(transaction.getId(), response.getContent().get(0).id());
+        assertEquals("acc-1001", response.getContent().get(0).accountId());
+
+        verify(repository).findByFraudStatus(FraudStatus.FLAGGED, pageable);
         verifyNoInteractions(producer);
     }
 }
