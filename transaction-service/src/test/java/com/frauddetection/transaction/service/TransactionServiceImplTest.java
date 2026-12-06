@@ -127,4 +127,35 @@ class TransactionServiceImplTest {
         verify(repository).findAll(pageable);
         verifyNoInteractions(producer);
     }
+
+    @Test
+    void shouldReturnTransactionWhenFound() {
+        TransactionRepository repository = mock(TransactionRepository.class);
+        TransactionEventProducer producer = mock(TransactionEventProducer.class);
+
+        TransactionServiceImpl service =
+                new TransactionServiceImpl(repository, producer);
+
+        UUID transactionId = UUID.randomUUID();
+
+        Transaction transaction = new Transaction();
+        transaction.setId(transactionId);
+        transaction.setAccountId("acc-1001");
+        transaction.setAmount(new BigDecimal("250.00"));
+        transaction.setCurrency("INR");
+        transaction.setTransactionTime(Instant.parse("2026-12-05T10:00:00Z"));
+
+        when(repository.findById(transactionId)).thenReturn(Optional.of(transaction));
+
+        TransactionResponse response = service.getTransactionById(transactionId);
+
+        assertEquals(transactionId, response.id());
+        assertEquals("acc-1001", response.accountId());
+        assertEquals(new BigDecimal("250.00"), response.amount());
+        assertEquals("INR", response.currency());
+        assertEquals(transaction.getTransactionTime(), response.transactionTime());
+
+        verify(repository).findById(transactionId);
+        verifyNoInteractions(producer);
+    }
 }
