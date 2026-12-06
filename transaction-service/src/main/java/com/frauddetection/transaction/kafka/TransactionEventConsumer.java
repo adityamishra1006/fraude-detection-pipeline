@@ -5,7 +5,7 @@ import com.frauddetection.transaction.dto.TransactionResponse;
 import com.frauddetection.transaction.entity.FraudStatus;
 import com.frauddetection.transaction.entity.Transaction;
 import com.frauddetection.transaction.repository.TransactionRepository;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
@@ -15,12 +15,23 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 @Component
-@RequiredArgsConstructor
 public class TransactionEventConsumer {
 
     private final ObjectMapper objectMapper;
     private final TransactionRepository transactionRepository;
-    private final HighValueTransactionRule highValueTransactionRule = new HighValueTransactionRule(new BigDecimal("50000"));
+    private final HighValueTransactionRule highValueTransactionRule;
+    private final BigDecimal threshold;
+
+    public TransactionEventConsumer(
+            ObjectMapper objectMapper,
+            TransactionRepository transactionRepository,
+            @Value("${app.fraud.high-value-threshold}") BigDecimal threshold
+    ){
+        this.objectMapper = objectMapper;
+        this.transactionRepository = transactionRepository;
+        this.threshold = threshold;
+        this.highValueTransactionRule = new HighValueTransactionRule(threshold);
+    }
 
     @KafkaListener(
             topics = "${app.kafka.topic.transactions-raw}",
@@ -36,7 +47,7 @@ public class TransactionEventConsumer {
 
             if(suspicious){
                 transaction.setFraudStatus(FraudStatus.FLAGGED);
-                transaction.setFraudReason("Transaction amount exceeds 50000");
+                transaction.setFraudReason("Transaction amount exceeds " + threshold);
                 System.out.println("Suspicious Transaction detected: " + event);
             }
             else{
