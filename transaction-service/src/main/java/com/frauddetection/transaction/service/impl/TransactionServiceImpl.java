@@ -38,7 +38,9 @@ public class TransactionServiceImpl implements TransactionService {
                 savedTransaction.getAccountId(),
                 savedTransaction.getAmount(),
                 savedTransaction.getCurrency(),
-                savedTransaction.getTransactionTime()
+                savedTransaction.getTransactionTime(),
+                savedTransaction.getFraudStatus(),
+                savedTransaction.getFraudReason()
         );
 
         transactionEventProducer.publish(response);
@@ -56,7 +58,9 @@ public class TransactionServiceImpl implements TransactionService {
                 transaction.getAccountId(),
                 transaction.getAmount(),
                 transaction.getCurrency(),
-                transaction.getTransactionTime()
+                transaction.getTransactionTime(),
+                transaction.getFraudStatus(),
+                transaction.getFraudReason()
         );
     }
 
@@ -68,7 +72,9 @@ public class TransactionServiceImpl implements TransactionService {
                         transaction.getAccountId(),
                         transaction.getAmount(),
                         transaction.getCurrency(),
-                        transaction.getTransactionTime()
+                        transaction.getTransactionTime(),
+                        transaction.getFraudStatus(),
+                        transaction.getFraudReason()
                 ));
     }
 
@@ -80,7 +86,9 @@ public class TransactionServiceImpl implements TransactionService {
                         transaction.getAccountId(),
                         transaction.getAmount(),
                         transaction.getCurrency(),
-                        transaction.getTransactionTime()
+                        transaction.getTransactionTime(),
+                        transaction.getFraudStatus(),
+                        transaction.getFraudReason()
                 ));
     }
 
@@ -92,7 +100,9 @@ public class TransactionServiceImpl implements TransactionService {
                         transaction.getAccountId(),
                         transaction.getAmount(),
                         transaction.getCurrency(),
-                        transaction.getTransactionTime()
+                        transaction.getTransactionTime(),
+                        transaction.getFraudStatus(),
+                        transaction.getFraudReason()
                 ));
     }
 
@@ -108,7 +118,9 @@ public class TransactionServiceImpl implements TransactionService {
                 transaction.getAccountId(),
                 transaction.getAmount(),
                 transaction.getCurrency(),
-                transaction.getTransactionTime()
+                transaction.getTransactionTime(),
+                transaction.getFraudStatus(),
+                transaction.getFraudReason()
         ));
     }
 
@@ -120,7 +132,9 @@ public class TransactionServiceImpl implements TransactionService {
                         transaction.getAccountId(),
                         transaction.getAmount(),
                         transaction.getCurrency(),
-                        transaction.getTransactionTime()
+                        transaction.getTransactionTime(),
+                        transaction.getFraudStatus(),
+                        transaction.getFraudReason()
                 ));
     }
 }

@@ -2,6 +2,7 @@ package com.frauddetection.transaction.controller;
 
 import com.frauddetection.transaction.dto.CreateTransactionRequest;
 import com.frauddetection.transaction.dto.TransactionResponse;
+import com.frauddetection.transaction.entity.FraudStatus;
 import com.frauddetection.transaction.exception.TransactionNotFoundException;
 import com.frauddetection.transaction.service.TransactionService;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,9 @@ class TransactionControllerTest {
                 request.accountId(),
                 request.amount(),
                 request.currency(),
-                request.transactionTime()
+                request.transactionTime(),
+                FraudStatus.PENDING,
+                null
         );
 
         when(transactionService.createTransaction(request)).thenReturn(expectedResponse);
@@ -63,7 +66,9 @@ class TransactionControllerTest {
                 "acc-1001",
                 new BigDecimal("250.00"),
                 "INR",
-                Instant.parse("2026-12-05T10:00:00Z")
+                Instant.parse("2026-12-05T10:00:00Z"),
+                FraudStatus.PENDING,
+                null
         );
 
         when(transactionService.getTransactionById(transactionId))
