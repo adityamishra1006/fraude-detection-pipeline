@@ -8,18 +8,19 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
+import java.util.List;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationException(MethodArgumentNotValidException exception){
-        String message = exception.getBindingResult()
+        List<String> message = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
                 .map(error -> error.getDefaultMessage())
-                .findFirst()
-                .orElse("Invalid request");
+                .distinct()
+                .toList();
 
         ApiErrorResponse response = new ApiErrorResponse(
                 Instant.now(),
@@ -35,7 +36,7 @@ public class GlobalExceptionHandler {
         ApiErrorResponse response = new ApiErrorResponse(
                 Instant.now(),
                 HttpStatus.NOT_FOUND.value(),
-                exception.getMessage()
+                List.of(exception.getMessage())
         );
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);

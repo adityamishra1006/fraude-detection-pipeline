@@ -3,6 +3,7 @@ package com.frauddetection.transaction.exception;
 import com.frauddetection.transaction.dto.ApiErrorResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -39,7 +41,7 @@ class GlobalExceptionHandlerTest {
         ApiErrorResponse body = response.getBody();
         assertEquals(400, body.status());
         assertEquals(
-                "Currency must be a 3-letter uppercase code",
+                List.of("Currency must be a 3-letter uppercase code"),
                 body.message()
         );
     }
@@ -55,6 +57,43 @@ class GlobalExceptionHandlerTest {
 
         ApiErrorResponse body = response.getBody();
         assertEquals(404, body.status());
-        assertEquals("Transaction not found with id: 123", body.message());
+        assertEquals(List.of("Transaction not found with id: 123"), body.message());
     }
+
+
+    @Test
+    void shouldReturnAllValidationErrors() {
+        BeanPropertyBindingResult bindingResult =
+                new BeanPropertyBindingResult(new Object(), "request");
+
+        bindingResult.addError(
+                new FieldError("request", "accountId", "Account ID is required")
+        );
+        bindingResult.addError(
+                new FieldError("request", "amount", "Amount must be greater than 0")
+        );
+        bindingResult.addError(
+                new FieldError("request", "currency", "Invalid currency")
+        );
+
+        MethodArgumentNotValidException exception =
+                new MethodArgumentNotValidException(null, bindingResult);
+
+        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+
+        ApiErrorResponse response =
+                handler.handleValidationException(exception).getBody();
+
+        assertNotNull(response);
+        assertEquals(400, response.status());
+        assertEquals(
+                List.of(
+                        "Account ID is required",
+                        "Amount must be greater than 0",
+                        "Invalid currency"
+                ),
+                response.message()
+        );
+    }
+
 }
